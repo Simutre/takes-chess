@@ -21,7 +21,8 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--fond); color: var(--texte); }
+body { margin: 0; background: var(--fond); color: var(--texte); -webkit-user-select: none; user-select: none; }
+input[type='text'] { -webkit-user-select: text; user-select: text; }
 .page { display: grid; grid-template-columns: minmax(0, 1fr) 372px; height: 100dvh; }
 .vue { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .vue canvas { position: absolute; inset: 0; display: block; touch-action: none; animation: apparait .6s both; }
@@ -70,7 +71,6 @@ button.discret { padding: 6px 12px; font-size: .92rem; }
 @keyframes poser { from { opacity: 0; transform: translateY(-26px); } }
 .logo.petit { grid-template-columns: repeat(5, 25px); }
 .logo.petit svg { padding: 2px 3px 3px; animation: none; }
-.soutien { justify-self: center; padding: 6px 10px; }
 .menu-choix { display: grid; }
 .menu-choix > * { display: flex; align-items: center; gap: 14px; padding: 9px 14px 9px 8px; border-radius: 0; text-align: left; text-decoration: none; background: var(--relief); color: var(--texte); animation: entre .4s both var(--pose); transition: background .18s, color .18s, padding .25s var(--pose); }
 .menu-choix > :nth-child(1) { animation-delay: .12s; } .menu-choix > :nth-child(2) { animation-delay: .17s; }
@@ -149,6 +149,7 @@ input[type='range'] { accent-color: var(--laiton); }
 #volume:disabled { opacity: .35; cursor: default; }
 #volume::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fffaf0 0 28%, #cbbb97 30% 44%, #fff6e2 47% 62%, #dccfb4 65%); box-shadow: 0 2px 3px rgb(0 0 0 / .4); }
 #volume::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: radial-gradient(circle, #fffaf0 0 28%, #cbbb97 30% 44%, #fff6e2 47% 62%, #dccfb4 65%); }
+.langue { align-self: start; padding: 5px 12px; font-size: .9rem; }
 .credits { color: var(--doux); font-size: .85rem; line-height: 1.45; }
 .credits summary { cursor: pointer; padding: 4px 0; }
 .credits p { margin: 4px 0 0; }
@@ -200,7 +201,35 @@ kbd { font: inherit; font-size: .8rem; font-weight: 500; margin-left: 6px; paddi
 .damier button[aria-pressed='true'] .ic { transform: rotate(-68deg) translateX(-4px); } /* la pièce est prise */
 .damier button:focus-visible { z-index: 1; }
 
-@media (max-width: 820px) {
+/* Fenêtre basse et large : téléphone couché, ou cadre d'un portail de jeux */
+@media (max-height: 640px) and (orientation: landscape) {
+  .page { grid-template-columns: minmax(0, 1fr) 320px; }
+  .panneau { padding: 12px 14px 10px 26px; gap: 9px; }
+  .menu { gap: 10px; }
+  .menu .logo { width: 224px; justify-self: center; }
+  .menu .logo svg { padding: 3px 6px 4px; }
+  .menu-choix > * { padding: 3px 12px 3px 6px; }
+  .menu-choix .ic { width: 40px; height: 40px; }
+  .menu-choix b { font-size: 1rem; }
+  .menu-choix small { font-size: .82rem; line-height: 1.2; display: block; }
+  .partie { gap: 8px; min-height: 0; flex: none; }
+  .joueur { min-height: 66px; padding: 5px 8px 7px; }
+  .joueur > .ic { width: 30px; height: 30px; }
+  .prises { margin-top: 0; }
+  .feuille { flex: none; height: 118px; min-height: 0; }
+  .actions button { padding: 6px 10px; }
+  .options label { min-height: 30px; }
+  .options legend { display: none; }
+  .boite { padding: 28px 18px 16px; }
+  .boite p { margin-bottom: 12px; }
+  .affichette { min-height: 3.6rem; }
+  .affichette h2 { font-size: 1.4rem; }
+  .damier { grid-template-columns: 34px repeat(5, 1fr); }
+  .damier > .ic { width: 26px; height: 26px; }
+  .damier button { aspect-ratio: 1.35; }
+  .damier button .ic { height: 92%; }
+}
+@media (max-width: 820px) and (orientation: portrait), (max-width: 560px) {
   .page { grid-template-columns: 1fr; grid-template-rows: minmax(0, 58dvh) auto; height: auto; min-height: 100dvh; }
   .vue { position: sticky; top: 0; height: 58dvh; z-index: 1; }
   .panneau { --sens: 90deg; overflow: visible; padding: 30px 16px 16px; background: var(--cases) 0 0 / 100% 14px no-repeat, var(--panneau); }

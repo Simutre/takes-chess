@@ -1,5 +1,6 @@
 // Règles et état de la partie. Aucun lien avec l'affichage.
 import { Chess } from 'chess.js';
+import { langue } from '../langue.js';
 
 export const TYPES = { p: 'pion', n: 'cavalier', b: 'fou', r: 'tour', q: 'dame', k: 'roi' };
 const LETTRES = { N: 'C', B: 'F', R: 'T', Q: 'D', K: 'R' };
@@ -97,7 +98,7 @@ function decrire(m) {
     caseVictime: m.captured ? m.to : null,
     promotion: m.promotion ? TYPES[m.promotion] : null,
     roque: null,
-    san: sanFrancais(m.san),
+    san: langue === 'fr' ? sanFrancais(m.san) : m.san,
   };
   if (m.isEnPassant()) coup.caseVictime = m.to[0] + m.from[1];
   if (m.isKingsideCastle()) coup.roque = { de: `h${m.from[1]}`, vers: `f${m.from[1]}` };

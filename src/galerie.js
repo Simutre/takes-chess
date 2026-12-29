@@ -1,5 +1,6 @@
 import '@fontsource-variable/bricolage-grotesque';
 import './style.css';
+import { langue, t } from './langue.js';
 import { Scene } from './scene/scene.js';
 import { chargerModeles } from './scene/modeles.js';
 import { Sons } from './sons.js';
@@ -58,14 +59,14 @@ function lancer(enPause = false) {
   for (const b of $('catalogue').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.id === `${choix.att}-${choix.vic}`);
 }
 
-function afficherTemps(t) {
-  $('temps').value = t / total;
-  $('duree').textContent = `${t.toFixed(1).replace('.', ',')} s`;
+function afficherTemps(s) {
+  $('temps').value = s / total;
+  $('duree').textContent = `${langue === 'fr' ? s.toFixed(1).replace('.', ',') : s.toFixed(1)} s`;
 }
 
 function majBouton() {
   const l = scene.lecture;
-  $('lire').textContent = !l || l.t >= total ? 'Rejouer' : l.enPause ? 'Reprendre' : 'Pause';
+  $('lire').textContent = t(!l || l.t >= total ? 'Rejouer' : l.enPause ? 'Reprendre' : 'Pause');
 }
 
 function basculer() {
@@ -79,7 +80,7 @@ function basculer() {
 const icones = []; // [élément, type, est attaquant]
 const poser = (type, attaquant) => { const i = icone(type, 'w'); icones.push([i, type, attaquant]); return i; };
 const grille = $('catalogue');
-grille.append(Object.assign(document.createElement('span'), { className: 'coin', textContent: 'prend' }));
+grille.append(Object.assign(document.createElement('span'), { className: 'coin', textContent: t('prend') }));
 for (const vic of Object.keys(CATALOGUE.pion)) grille.append(poser(vic, false));
 Object.entries(CATALOGUE).forEach(([att, victimes], y) => {
   grille.append(poser(att, true));
@@ -87,9 +88,9 @@ Object.entries(CATALOGUE).forEach(([att, victimes], y) => {
     const id = `${att}-${vic}`;
     const b = document.createElement('button');
     b.dataset.id = id;
-    b.title = DUELS[id].titre;
+    b.title = t(DUELS[id].titre);
     b.className = (x + y) % 2 ? 'fonce' : '';
-    b.setAttribute('aria-label', `${NOMS[att]} prend ${vic} : ${DUELS[id].titre}`);
+    b.setAttribute('aria-label', `${phrase(att, vic)} : ${t(DUELS[id].titre)}`);
     b.append(poser(vic, false));
     b.onclick = () => { sons.reveiller(); choix = { att, vic }; history.replaceState(null, '', `#${id}`); lancer(); };
     b.onmouseenter = b.onfocus = () => legender({ att, vic });
@@ -98,9 +99,11 @@ Object.entries(CATALOGUE).forEach(([att, victimes], y) => {
   });
 });
 
+function phrase(att, vic) { return `${t(NOMS[att])} ${t('prend')} ${t(NOMS[vic]).toLowerCase()}`; }
+
 function legender({ att, vic }) {
-  $('legende').textContent = trouverDuel(att, vic).titre;
-  $('legende-qui').textContent = `${NOMS[att]} prend ${vic}`;
+  $('legende').textContent = t(trouverDuel(att, vic).titre);
+  $('legende-qui').textContent = phrase(att, vic);
 }
 
 $('lire').onclick = basculer;

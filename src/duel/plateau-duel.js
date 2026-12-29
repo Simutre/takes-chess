@@ -38,9 +38,9 @@ function textureHalo() {
 /** Rayon lumineux dont le bord s'estompe. */
 const matiereRayon = (couleur, opacite) => new THREE.ShaderMaterial({
   uniforms: { c: { value: new THREE.Color(couleur) }, a: { value: opacite } },
-  vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); n = normalMatrix * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }',
-  fragmentShader: `varying vec3 n; varying vec3 v; uniform vec3 c; uniform float a;
-    void main(){ gl_FragColor = vec4(c, a * pow(abs(dot(normalize(n), normalize(v))), 3.));
+  vertexShader: 'varying vec3 n; varying vec3 v; varying float l; void main(){ l = position.y; vec4 p = modelViewMatrix * vec4(position,1.); n = normalMatrix * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }',
+  fragmentShader: `varying vec3 n; varying vec3 v; varying float l; uniform vec3 c; uniform float a;
+    void main(){ gl_FragColor = vec4(c, a * pow(abs(dot(normalize(n), normalize(v))), 3.) * smoothstep(0., .09, .5 - abs(l))); // les deux bouts s'estompent
     #include <colorspace_fragment>
     }`,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,

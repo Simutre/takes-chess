@@ -12,7 +12,7 @@ import { disponible } from './enligne/config.js';
 import { Refus, Session } from './enligne/session.js';
 import { NIVEAUX } from './ordi/niveaux.js';
 import { oublier, reflechir } from './ordi/ordi.js';
-import { SOUTIEN } from './soutien.js';
+import { t } from './langue.js';
 
 const $ = (id) => document.getElementById(id);
 const CLE = 'echecs-en-duel';
@@ -72,10 +72,10 @@ function texteStatut(s = statutPartie()) {
   const qui = partie.trait === 'w' ? 'blancs' : 'noirs';
   if (ordi) {
     const moi = partie.trait === ordi.camp;
-    if (s.type === 'mat') return `Échec et mat, ${s.vainqueur === ordi.camp ? 'tu gagnes' : 'l’ordinateur gagne'}`;
-    if (!s.fini) return `${s.type === 'echec' ? 'Échec ! ' : ''}${moi ? 'À toi de jouer' : 'L’ordinateur réfléchit'}`;
+    if (s.type === 'mat') return t(`Échec et mat, ${s.vainqueur === ordi.camp ? 'tu gagnes' : 'l’ordinateur gagne'}`);
+    if (!s.fini) return t(`${s.type === 'echec' ? 'Échec ! ' : ''}${moi ? 'À toi de jouer' : 'L’ordinateur réfléchit'}`);
   }
-  return {
+  return t({
     mat: `Échec et mat, les ${s.vainqueur === 'w' ? 'blancs' : 'noirs'} gagnent`,
     abandon: `${s.vainqueur === 'w' ? 'Les noirs' : 'Les blancs'} abandonnent, les ${s.vainqueur === 'w' ? 'blancs' : 'noirs'} gagnent`,
     pat: 'Pat, partie nulle',
@@ -84,7 +84,7 @@ function texteStatut(s = statutPartie()) {
     cinquante: 'Nulle, cinquante coups sans prise',
     echec: `Échec ! Aux ${qui} de jouer`,
     encours: `Aux ${qui} de jouer`,
-  }[s.type];
+  }[s.type]);
 }
 
 function rafraichir() {
@@ -99,7 +99,7 @@ function rafraichir() {
   $('pendule').dataset.trait = statut.fini ? '' : partie.trait;
   $('passer').hidden = !(jeu?.occupe && partie.coups().at(-1)?.victime && options.duels);
   $('annuler').disabled = !coups.some((c) => !ordi || c.couleur === ordi.camp);
-  if (!enLigne) for (const c of ['w', 'b']) $(`nom-${c}`).textContent = ordi ? (c === ordi.camp ? 'Toi' : `Ordi (${NIVEAUX[ordi.niveau].nom})`) : c === 'w' ? 'Blancs' : 'Noirs';
+  if (!enLigne) for (const c of ['w', 'b']) $(`nom-${c}`).textContent = ordi ? (c === ordi.camp ? t('Toi') : t('Ordi ({nom})', { nom: t(NIVEAUX[ordi.niveau].nom) })) : t(c === 'w' ? 'Blancs' : 'Noirs');
 
   const { w, b, avance } = partie.prises();
   for (const [c, liste, plus] of [['w', w, avance], ['b', b, -avance]]) {
@@ -109,7 +109,7 @@ function rafraichir() {
     el.dataset.n = liste.length;
     el.replaceChildren(...liste.map((t) => icone(t, c === 'w' ? 'b' : 'w')));
     if (neuve) el.children[liste.lastIndexOf(neuve)].classList.add('nouvelle');
-    if (liste.length) el.setAttribute('aria-label', `A pris : ${liste.map((t) => NOMS[t]).join(', ')}`);
+    if (liste.length) el.setAttribute('aria-label', t('A pris : {liste}', { liste: liste.map((p) => t(NOMS[p])).join(', ') }));
     else el.removeAttribute('aria-label');
     if (plus > 0) el.append(Object.assign(document.createElement('b'), { textContent: `+${plus}` }));
   }
@@ -128,7 +128,7 @@ function rafraichir() {
     ligne.append(el);
   });
   coupsEcrits = coups.length;
-  if (!lignes.length) lignes.push(Object.assign(document.createElement('li'), { className: 'vide', textContent: 'Les coups s’afficheront ici.' }));
+  if (!lignes.length) lignes.push(Object.assign(document.createElement('li'), { className: 'vide', textContent: t('Les coups s’afficheront ici.') }));
   $('coups').replaceChildren(...lignes);
   $('coups').scrollTop = $('coups').scrollHeight;
   marquer();
@@ -171,14 +171,14 @@ function choisir(c) {
 
 function dialogue(titre, texte, choix) {
   return new Promise((fini) => {
-    $('boite-titre').textContent = titre;
-    $('boite-texte').textContent = texte;
+    $('boite-titre').textContent = t(titre);
+    $('boite-texte').textContent = t(texte);
     $('boite-texte').hidden = !texte;
     $('boite-choix').replaceChildren(...choix.map(({ html, valeur, classe }) => {
       const b = document.createElement('button');
       b.className = classe ?? '';
-      if (typeof html === 'string') b.textContent = html;
-      else b.append(...html);
+      if (typeof html === 'string') b.textContent = t(html);
+      else b.append(...html.map((x) => (typeof x === 'string' ? t(x) : x)));
       b.onclick = () => fermer(valeur);
       return b;
     }));
@@ -200,7 +200,7 @@ function dialogue(titre, texte, choix) {
 
 const demanderPromotion = () => dialogue('Promotion', 'Que devient ce pion ?', [
   ['q', 'dame'], ['r', 'tour'], ['b', 'fou'], ['n', 'cavalier'],
-].map(([valeur, t]) => ({ valeur, classe: 'piece', html: [icone(t, partie.trait), NOMS[t]] })));
+].map(([valeur, p]) => ({ valeur, classe: 'piece', html: [icone(p, partie.trait), NOMS[p]] })));
 
 async function annoncerFin() {
   const s = statutPartie();
@@ -216,7 +216,7 @@ async function annoncerFin() {
     return;
   }
   const v = await dialogue(titre, suite, [
-    { html: ordi ? 'Rejouer' : 'Nouvelle partie', valeur: 'neuve', classe: 'principal' },
+    { html: ordi ? 'Rejouer la partie' : 'Nouvelle partie', valeur: 'neuve', classe: 'principal' },
     ...(ordi ? [{ html: 'Changer de niveau', valeur: 'niveau' }] : []), { html: 'Voir l’échiquier', valeur: null },
   ]);
   if (v === 'neuve') nouvelle();
@@ -277,10 +277,10 @@ function arreterOrdi() {
 
 async function choisirOrdi() {
   const enCours = partie.coups().length && !partie.statut().fini;
-  const niveau = await dialogue('Contre l’ordinateur', `Choisis son niveau.${enCours ? ' La partie en cours sera effacée.' : ''}`,
+  const niveau = await dialogue('Contre l’ordinateur', enCours ? 'Choisis son niveau. La partie en cours sera effacée.' : 'Choisis son niveau.',
     NIVEAUX.map(({ piece, nom, force }, i) => {
       const legende = document.createElement('span');
-      legende.append(Object.assign(document.createElement('b'), { textContent: nom }), document.createElement('br'), force);
+      legende.append(Object.assign(document.createElement('b'), { textContent: t(nom) }), document.createElement('br'), t(force));
       return { html: [icone(piece, i % 2 ? 'b' : 'w'), legende], valeur: i, classe: 'piece' };
     }));
   if (niveau === null) return;
@@ -468,7 +468,9 @@ function ouvrirMenu(ouvert = true) {
   if (!ouvert) { $('coups').scrollTop = $('coups').scrollHeight; repondre(); return; }
   const n = partie.coups().length;
   $('continuer').hidden = !n || partie.statut().fini;
-  $('continuer-detail').textContent = ordi ? `Contre l’ordinateur (${NIVEAUX[ordi.niveau].nom}), coup ${Math.floor(n / 2) + 1}` : `Coup ${Math.floor(n / 2) + 1}, aux ${partie.trait === 'w' ? 'blancs' : 'noirs'} de jouer`;
+  $('continuer-detail').textContent = ordi
+    ? t('Contre l’ordinateur ({nom}), coup {n}', { nom: t(NIVEAUX[ordi.niveau].nom), n: Math.floor(n / 2) + 1 })
+    : t(`Coup {n}, aux ${partie.trait === 'w' ? 'blancs' : 'noirs'} de jouer`, { n: Math.floor(n / 2) + 1 });
   $('reprendre-ligne').hidden = !disponible || !localStorage.getItem(CLE_DERNIERE);
 }
 
@@ -493,7 +495,7 @@ function afficherLigne(statut) {
   $('invitation').hidden = !(ligne?.camp && !complet);
   $('abandonner').hidden = !(ligne?.camp && complet) || statut.fini;
   $('revanche').hidden = !(ligne?.camp && statut.fini);
-  $('revanche').textContent = e?.suite ? 'Rejoindre la revanche' : 'Revanche';
+  $('revanche').textContent = t(e?.suite ? 'Rejoindre la revanche' : 'Revanche');
   if (ligne) {
     if (blocage) texteLigne = 'Un coup illégal a été reçu : cette partie ne peut pas continuer.';
     else if (ligne.connecte === false) texteLigne = 'Connexion perdue, nouvel essai en cours…';
@@ -501,10 +503,10 @@ function afficherLigne(statut) {
     else if (!ligne.camp) texteLigne = 'Tu regardes cette partie.';
     else if (statut.fini) texteLigne = e.suite ? 'La revanche est prête.' : 'Partie terminée.';
     else texteLigne = partie.trait === ligne.camp ? 'À toi de jouer.' : 'Ton adversaire réfléchit.';
-    $('nom-w').textContent = `Blancs${ligne.camp === 'w' ? ' (toi)' : ''}`;
-    $('nom-b').textContent = `Noirs${ligne.camp === 'b' ? ' (toi)' : ''}`;
+    $('nom-w').textContent = t(`Blancs${ligne.camp === 'w' ? ' (toi)' : ''}`);
+    $('nom-b').textContent = t(`Noirs${ligne.camp === 'b' ? ' (toi)' : ''}`);
   }
-  if ($('ligne-texte').textContent !== texteLigne) $('ligne-texte').textContent = texteLigne;
+  if ($('ligne-texte').textContent !== t(texteLigne)) $('ligne-texte').textContent = t(texteLigne);
 }
 
 if (enLigne) {
@@ -519,8 +521,8 @@ $('jouer-ligne').onclick = creerEnLigne;
 $('revanche').onclick = revanche;
 $('lien').onfocus = () => $('lien').select();
 $('copier').onclick = async () => {
-  try { await navigator.clipboard.writeText($('lien').value); $('copier').textContent = 'Copié'; } catch { $('lien').focus(); $('copier').textContent = 'Ctrl+C'; }
-  setTimeout(() => { $('copier').textContent = 'Copier'; }, 2000);
+  try { await navigator.clipboard.writeText($('lien').value); $('copier').textContent = t('Copié'); } catch { $('lien').focus(); $('copier').textContent = 'Ctrl+C'; }
+  setTimeout(() => { $('copier').textContent = t('Copier'); }, 2000);
 };
 $('abandonner').onclick = async () => {
   const v = await dialogue('Abandonner ?', 'Ton adversaire gagnera la partie.', [
@@ -611,7 +613,6 @@ $('retourner').onclick = tourner;
 $('nouvelle').onclick = () => (ordi ? choisirOrdi() : demanderNouvelle());
 $('nouvelle-menu').onclick = demanderNouvelle;
 $('jouer-ordi').onclick = choisirOrdi;
-if (SOUTIEN) { $('soutien').href = SOUTIEN; $('soutien').hidden = false; }
 $('ouvrir-menu').onclick = () => ouvrirMenu();
 $('continuer').onclick = () => ouvrirMenu(false);
 $('reprendre-ligne').onclick = () => allerA(localStorage.getItem(CLE_DERNIERE));
