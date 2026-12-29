@@ -1,0 +1,1 @@
+import"./langue-DFWrf0aQ.js";var e=`https://fixqqfpkwtcnglgyodiw.supabase.co`,t=`sb_publishable_6alDc9lmKFDltsRtpGFAaA_TSqEzWte`,n=!0;export{n,e as r,t};
