@@ -1,0 +1,1 @@
+var e=`https://fixqqfpkwtcnglgyodiw.supabase.co`,t=`sb_publishable_6alDc9lmKFDltsRtpGFAaA_TSqEzWte`,n=!!t;export{n,e as r,t};
