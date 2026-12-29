@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galerie des duels · Takes</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.88em' font-size='92' fill='%23f0b34a'>♞</text></svg>">
+</head>
+<body>
+  <div class="page">
+    <main class="vue" id="vue">
+      <p class="chargement" id="chargement"><span class="cases" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Mise en place des pièces…</p>
+      <div class="lecteur">
+        <button id="lire" class="principal">Rejouer</button>
+        <input type="range" id="temps" min="0" max="1" step="0.001" value="0" aria-label="Position dans le duel">
+        <output id="duree">0,0 s</output>
+        <div class="vitesses" role="group" aria-label="Vitesse">
+          <button data-vitesse="0.25">¼</button><button data-vitesse="0.5">½</button><button data-vitesse="1" aria-pressed="true">1×</button>
+        </div>
+      </div>
+    </main>
+    <aside class="panneau">
+      <header>
+        <h1>Galerie des duels</h1>
+        <a href="./index.html">Menu du jeu</a>
+      </header>
+      <div class="affichette" role="status"><p id="legende-qui"></p><h2 id="legende"></h2></div>
+      <nav class="damier" id="catalogue" aria-label="Duels"></nav>
+      <fieldset class="options">
+        <legend>Options</legend>
+        <label><input type="checkbox" id="opt-noirs"> Les noirs attaquent</label>
+        <label><input type="checkbox" id="opt-garni"> Pièces autour du duel</label>
+        <label><input type="checkbox" id="opt-sons" checked> Sons</label>
+      </fieldset>
+      <details class="credits">
+        <summary>Crédits des sons</summary>
+        <p>Vrais enregistrements libres. Bruitages CC0 : Kenney, rubberduck et autres auteurs de la <a href="https://github.com/Robj1925/free-sfx-library">Free SFX Library</a>. Orchestre CC0 : <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a>. Hennissements : Lemasson, Remeuf, Trabalon, Cuir et Hausberger, <a href="https://doi.org/10.1371/journal.pone.0118468">PLOS ONE, 2015</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, raccourcis et filtrés.</p>
+      </details>
+    </aside>
+  </div>
+  <script type="module" src="/src/galerie.js"></script>
+</body>
+</html>

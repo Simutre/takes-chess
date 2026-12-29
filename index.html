@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Takes · Échecs en duel</title>
+  <meta name="description" content="Un jeu d'échecs en 3D où chaque prise devient un duel.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.88em' font-size='92' fill='%23e0aa4a'>♞</text></svg>">
+</head>
+<body>
+  <div class="page">
+    <main class="vue" id="vue">
+      <p class="chargement" id="chargement"><span class="cases" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Mise en place des pièces…</p>
+      <button class="passer" id="passer" hidden>Passer <kbd>Espace</kbd></button>
+      <div class="voile" id="voile" inert>
+        <div class="boite" role="dialog" aria-modal="true" aria-labelledby="boite-titre">
+          <h2 id="boite-titre"></h2>
+          <p id="boite-texte"></p>
+          <div class="boite-choix" id="boite-choix"></div>
+        </div>
+      </div>
+    </main>
+    <aside class="panneau">
+      <section class="menu" id="menu" hidden>
+        <div class="affiche" aria-hidden="true"><span class="ic ic-w-cavalier"></span><span class="ic ic-b-cavalier"></span></div>
+        <h1>Takes</h1>
+        <nav class="menu-choix" aria-label="Menu">
+          <button id="continuer"><span class="ic ic-w-roi" aria-hidden="true"></span><span><b>Continuer</b><small id="continuer-detail"></small></span></button>
+          <button id="nouvelle-menu"><span class="ic ic-w-pion" aria-hidden="true"></span><span><b>Nouvelle partie</b><small>À deux sur cet écran</small></span></button>
+          <button id="jouer-ligne"><span class="ic ic-w-fou" aria-hidden="true"></span><span><b>Jouer en ligne</b><small>Avec un lien à envoyer à un ami</small></span></button>
+          <button id="reprendre-ligne" hidden><span class="ic ic-b-roi" aria-hidden="true"></span><span><b>Reprendre en ligne</b><small>Ta dernière partie avec un ami</small></span></button>
+          <a href="./galerie.html"><span class="ic ic-w-dame" aria-hidden="true"></span><span><b>Galerie des duels</b><small>Revoir les 30 animations</small></span></a>
+        </nav>
+      </section>
+      <section class="partie" id="partie" hidden>
+        <header>
+          <h1>Takes</h1>
+          <button id="ouvrir-menu" class="discret">Menu</button>
+        </header>
+        <section class="enligne" id="enligne" hidden>
+          <p id="ligne-texte" role="status"></p>
+          <div class="invitation" id="invitation" hidden>
+            <input id="lien" type="text" readonly aria-label="Lien d’invitation">
+            <button id="copier" class="principal">Copier</button>
+          </div>
+        </section>
+        <section class="pendule" id="pendule" aria-label="Joueurs">
+          <div class="bascule" aria-hidden="true"><i></i><i></i></div>
+          <div class="joueur" id="joueur-w"><span class="ic ic-w-roi" aria-hidden="true"></span><strong id="nom-w">Blancs</strong><span class="prises" id="prises-w"></span></div>
+          <div class="joueur" id="joueur-b"><span class="ic ic-b-roi" aria-hidden="true"></span><strong id="nom-b">Noirs</strong><span class="prises" id="prises-b"></span></div>
+        </section>
+        <p class="statut" id="statut" role="status"></p>
+        <div class="feuille">
+          <div class="feuille-tete" aria-hidden="true"><span>N°</span><span>Blancs</span><span>Noirs</span></div>
+          <ol class="coups" id="coups" aria-label="Coups joués"></ol>
+        </div>
+        <div class="actions">
+          <button id="annuler">Annuler</button>
+          <button id="retourner">Retourner</button>
+          <button id="abandonner" hidden>Abandonner</button>
+          <button id="nouvelle" class="large">Nouvelle partie</button>
+          <button id="revanche" class="principal large" hidden>Revanche</button>
+        </div>
+      </section>
+      <fieldset class="options">
+        <legend>Options</legend>
+        <label><input type="checkbox" id="opt-duels"> Animations de duel</label>
+        <label><input type="checkbox" id="opt-sons"> Sons</label>
+        <label><input type="checkbox" id="opt-tourner"> Tourner l’échiquier à chaque coup</label>
+      </fieldset>
+      <details class="credits">
+        <summary>Crédits des sons</summary>
+        <p>Vrais enregistrements libres. Bruitages CC0 : Kenney, rubberduck et autres auteurs de la <a href="https://github.com/Robj1925/free-sfx-library">Free SFX Library</a>. Orchestre CC0 : <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 Community Edition</a>. Hennissements : Lemasson, Remeuf, Trabalon, Cuir et Hausberger, <a href="https://doi.org/10.1371/journal.pone.0118468">PLOS ONE, 2015</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, raccourcis et filtrés.</p>
+      </details>
+    </aside>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
