@@ -3,9 +3,13 @@
 
 const DOSSIER = `${import.meta.env?.BASE_URL ?? './'}sons/`;
 
+const CLE_VOLUME = 'takes-volume'; // commun au jeu et à la galerie
+
 export class Sons {
   constructor() {
     this.actif = true;
+    this.volume = 1;
+    try { const v = localStorage.getItem(CLE_VOLUME); if (v !== null) this.volume = Math.min(1, Math.max(0, Number(v) || 0)); } catch { /* stockage refusé */ }
     this.ctx = null;
     this.prises = new Map(); // nom -> AudioBuffer[]
     this.derniere = new Map();
@@ -41,7 +45,9 @@ export class Sons {
       comp.ratio.value = 6;
       comp.attack.value = 0.002;
       comp.release.value = 0.18;
-      this.maitre.connect(comp).connect(c.destination);
+      this.sortie = c.createGain(); // après le compresseur : baisser le volume ne change pas le mixage
+      this.sortie.gain.value = this.volume ** 2;
+      this.maitre.connect(comp).connect(this.sortie).connect(c.destination);
 
       // Petite salle en bois : réverbération courte et sombre.
       const n = c.sampleRate, ir = c.createBuffer(2, Math.round(n * 1.1), n);
@@ -83,6 +89,23 @@ export class Sons {
     this.bus = this.ctx.createGain();
     this.bus.connect(this.maitre);
     this.bus.connect(this.salle);
+  }
+
+  /** v de 0 à 1 ; au carré, car l'oreille perçoit mal les écarts en haut de l'échelle. */
+  regler(v) {
+    this.volume = v;
+    this.sortie?.gain.setTargetAtTime(v ** 2, this.ctx.currentTime, 0.02);
+    try { localStorage.setItem(CLE_VOLUME, String(v)); } catch { /* stockage refusé */ }
+  }
+
+  /** Relie un curseur de 0 à 100 ; un bruit de pièce fait entendre le niveau choisi. */
+  relier(curseur) {
+    const remplir = () => curseur.style.setProperty('--plein', `${curseur.value}%`);
+    curseur.value = Math.round(this.volume * 100);
+    curseur.disabled = !this.actif;
+    remplir();
+    curseur.oninput = () => { this.reveiller(); this.regler(curseur.value / 100); remplir(); };
+    curseur.onchange = () => this.jouer('pose');
   }
 
   /** Coupe net les sons en cours (duel passé). */

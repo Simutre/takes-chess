@@ -10,9 +10,13 @@ import { NOMS } from './duels/catalogue.js';
 import { creerIcones, icone } from './icones.js';
 import { disponible } from './enligne/config.js';
 import { Refus, Session } from './enligne/session.js';
+import { NIVEAUX } from './ordi/niveaux.js';
+import { oublier, reflechir } from './ordi/ordi.js';
+import { SOUTIEN } from './soutien.js';
 
 const $ = (id) => document.getElementById(id);
 const CLE = 'echecs-en-duel';
+const DEPART = new Partie().fen;
 const lireSauvegarde = () => { try { return JSON.parse(localStorage.getItem(CLE)) ?? {}; } catch { return {}; } };
 const sauvegarde = lireSauvegarde();
 const options = { duels: true, sons: true, tourner: false, ...sauvegarde.options };
@@ -31,13 +35,17 @@ let ligne = null; // Session, une fois la partie en ligne ouverte
 let texteLigne = 'Connexion à la partie…';
 let blocage = null;
 let finAnnoncee = false;
+// Adversaire de la partie sur cet écran : null à deux, { niveau, camp } contre l'ordinateur (camp : celui du joueur)
+let ordi = !enLigne && !fen && NIVEAUX[sauvegarde.ordi?.niveau] ? sauvegarde.ordi : null;
+let reflexion = null;
 let pgnLocal = sauvegarde.pgn; // la partie sur le même écran attend pendant qu'on joue en ligne
 
 const partie = new Partie(fen ?? undefined);
 if (!fen && !enLigne && sauvegarde.pgn) { try { partie.chargerPgn(sauvegarde.pgn); } catch { /* sauvegarde illisible : partie neuve */ } }
 
 const scene = new Scene($('vue'), modeles, sons);
-let camp = options.tourner && !enLigne ? partie.trait : 'w';
+const tournant = () => options.tourner && !enLigne && !ordi;
+let camp = ordi ? ordi.camp : tournant() ? partie.trait : 'w';
 let selection = null;
 let cibles = [];
 let survol = null;
@@ -50,7 +58,7 @@ const jeu = new Controleur(partie, scene, { animations: options.duels, surChange
 function sauver() {
   if (fen) return;
   if (!enLigne) pgnLocal = partie.pgn;
-  try { localStorage.setItem(CLE, JSON.stringify({ pgn: pgnLocal, options })); } catch { /* stockage refusé */ }
+  try { localStorage.setItem(CLE, JSON.stringify({ pgn: pgnLocal, options, ordi: enLigne ? sauvegarde.ordi : ordi })); } catch { /* stockage refusé */ }
 }
 
 /** Statut complet : celui de l'échiquier, plus l'abandon en ligne. */
@@ -62,6 +70,11 @@ function statutPartie() {
 
 function texteStatut(s = statutPartie()) {
   const qui = partie.trait === 'w' ? 'blancs' : 'noirs';
+  if (ordi) {
+    const moi = partie.trait === ordi.camp;
+    if (s.type === 'mat') return `Échec et mat, ${s.vainqueur === ordi.camp ? 'tu gagnes' : 'l’ordinateur gagne'}`;
+    if (!s.fini) return `${s.type === 'echec' ? 'Échec ! ' : ''}${moi ? 'À toi de jouer' : 'L’ordinateur réfléchit'}`;
+  }
   return {
     mat: `Échec et mat, les ${s.vainqueur === 'w' ? 'blancs' : 'noirs'} gagnent`,
     abandon: `${s.vainqueur === 'w' ? 'Les noirs' : 'Les blancs'} abandonnent, les ${s.vainqueur === 'w' ? 'blancs' : 'noirs'} gagnent`,
@@ -85,7 +98,8 @@ function rafraichir() {
   }
   $('pendule').dataset.trait = statut.fini ? '' : partie.trait;
   $('passer').hidden = !(jeu?.occupe && partie.coups().at(-1)?.victime && options.duels);
-  $('annuler').disabled = coups.length === 0;
+  $('annuler').disabled = !coups.some((c) => !ordi || c.couleur === ordi.camp);
+  if (!enLigne) for (const c of ['w', 'b']) $(`nom-${c}`).textContent = ordi ? (c === ordi.camp ? 'Toi' : `Ordi (${NIVEAUX[ordi.niveau].nom})`) : c === 'w' ? 'Blancs' : 'Noirs';
 
   const { w, b, avance } = partie.prises();
   for (const [c, liste, plus] of [['w', w, avance], ['b', b, -avance]]) {
@@ -120,6 +134,7 @@ function rafraichir() {
   marquer();
   sauver();
   if (enLigne) { afficherLigne(statut); queueMicrotask(suivreLigne); }
+  if (ordi) queueMicrotask(repondre);
 }
 
 /** Relance une animation CSS déjà jouée. */
@@ -201,9 +216,11 @@ async function annoncerFin() {
     return;
   }
   const v = await dialogue(titre, suite, [
-    { html: 'Nouvelle partie', valeur: 'neuve', classe: 'principal' }, { html: 'Voir l’échiquier', valeur: null },
+    { html: ordi ? 'Rejouer' : 'Nouvelle partie', valeur: 'neuve', classe: 'principal' },
+    ...(ordi ? [{ html: 'Changer de niveau', valeur: 'niveau' }] : []), { html: 'Voir l’échiquier', valeur: null },
   ]);
   if (v === 'neuve') nouvelle();
+  if (v === 'niveau') choisirOrdi();
 }
 
 // ---------------------------------------------------------------- jouer
@@ -233,7 +250,7 @@ function apresCoup() {
   const s = partie.statut();
   if (s.fini) sons.jouer('fin');
   else if (s.type === 'echec') sons.jouer('echec');
-  if (options.tourner && !enLigne && camp !== partie.trait) tourner();
+  if (tournant() && camp !== partie.trait) tourner();
   annoncerFin();
 }
 
@@ -243,9 +260,72 @@ function tourner() {
 }
 
 function nouvelle() {
-  jeu.modifier((p) => p.chess.reset());
-  if (options.tourner && camp !== 'w') tourner();
+  arreterOrdi();
   choisir(null);
+  jeu.modifier((p) => p.chess.reset());
+  if ((ordi || options.tourner) && camp !== (ordi?.camp ?? 'w')) tourner();
+}
+
+// ---------------------------------------------------------------- contre l'ordinateur
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function arreterOrdi() {
+  reflexion = null;
+  oublier();
+}
+
+async function choisirOrdi() {
+  const enCours = partie.coups().length && !partie.statut().fini;
+  const niveau = await dialogue('Contre l’ordinateur', `Choisis son niveau.${enCours ? ' La partie en cours sera effacée.' : ''}`,
+    NIVEAUX.map(({ piece, nom, force }, i) => {
+      const legende = document.createElement('span');
+      legende.append(Object.assign(document.createElement('b'), { textContent: nom }), document.createElement('br'), force);
+      return { html: [icone(piece, i % 2 ? 'b' : 'w'), legende], valeur: i, classe: 'piece' };
+    }));
+  if (niveau === null) return;
+  const couleur = await dialogue('Ta couleur', 'Les blancs commencent.', [
+    { html: [icone('roi', 'w'), 'Blancs'], valeur: 'w', classe: 'piece' },
+    { html: [duo(), 'Hasard'], valeur: 'hasard', classe: 'piece' },
+    { html: [icone('roi', 'b'), 'Noirs'], valeur: 'b', classe: 'piece' },
+  ]);
+  if (!couleur) return;
+  ordi = { niveau, camp: couleur === 'hasard' ? (Math.random() < 0.5 ? 'w' : 'b') : couleur };
+  ouvrirMenu(false);
+  nouvelle();
+}
+
+/** Fait jouer l'ordinateur si c'est son tour. Il réfléchit déjà pendant le duel du joueur. */
+async function repondre() {
+  if (!ordi || partie.trait === ordi.camp || partie.statut().fini || !$('menu').hidden) return;
+  if (reflexion?.fen !== partie.fen) {
+    oublier();
+    reflexion = { fen: partie.fen, joue: false, coup: Promise.all([reflechir(DEPART, partie.uci(), ordi.niveau), pause(500)]).then(([u]) => u) };
+  }
+  const r = reflexion;
+  let u;
+  try { u = await r.coup; } catch {
+    if (r !== reflexion) return; // calcul abandonné exprès
+    reflexion = null;
+    const v = await dialogue('L’ordinateur ne répond pas', 'Son calcul s’est arrêté.', [{ html: 'Réessayer', valeur: 'oui', classe: 'principal' }]);
+    if (v) repondre();
+    return;
+  }
+  if (!jeu.occupe) await pause(250);
+  if (r !== reflexion || r.joue || jeu.occupe || !$('menu').hidden) return;
+  r.joue = true;
+  choisir(null);
+  if (await jeu.jouer({ de: u.slice(0, 2), vers: u.slice(2, 4), promotion: u[4] })) apresCoup();
+}
+
+function annulerCoup() {
+  arreterOrdi();
+  jeu.modifier((p) => {
+    p.annuler();
+    while (ordi && p.trait !== ordi.camp && p.annuler()); // on reprend son propre coup, pas seulement celui de l'ordinateur
+  });
+  choisir(null);
+  if (tournant() && camp !== partie.trait) tourner();
 }
 
 // ---------------------------------------------------------------- en ligne
@@ -374,6 +454,7 @@ async function revanche() {
 }
 
 const peutJouer = () => !jeu.occupe && $('menu').hidden && !statutPartie().fini
+  && (!ordi || partie.trait === ordi.camp)
   && (!enLigne || Boolean(ligne && !blocage && ligne.camp === partie.trait && ligne.etat.places.w && ligne.etat.places.b));
 
 function ouvrirMenu(ouvert = true) {
@@ -384,10 +465,10 @@ function ouvrirMenu(ouvert = true) {
   $('partie').hidden = ouvert;
   scene.flaner = ouvert;
   scene.sale = true;
-  if (!ouvert) { $('coups').scrollTop = $('coups').scrollHeight; return; }
+  if (!ouvert) { $('coups').scrollTop = $('coups').scrollHeight; repondre(); return; }
   const n = partie.coups().length;
   $('continuer').hidden = !n || partie.statut().fini;
-  $('continuer-detail').textContent = `Coup ${Math.floor(n / 2) + 1}, aux ${partie.trait === 'w' ? 'blancs' : 'noirs'} de jouer`;
+  $('continuer-detail').textContent = ordi ? `Contre l’ordinateur (${NIVEAUX[ordi.niveau].nom}), coup ${Math.floor(n / 2) + 1}` : `Coup ${Math.floor(n / 2) + 1}, aux ${partie.trait === 'w' ? 'blancs' : 'noirs'} de jouer`;
   $('reprendre-ligne').hidden = !disponible || !localStorage.getItem(CLE_DERNIERE);
 }
 
@@ -398,6 +479,7 @@ async function demanderNouvelle() {
     ]);
     if (!v) return;
   }
+  ordi = null;
   ouvrirMenu(false);
   nouvelle();
 }
@@ -524,9 +606,12 @@ for (const type of ['keydown', 'keyup']) {
     if (type === 'keydown' && !e.repeat) { document.activeElement?.blur(); jeu.passer(); }
   }, true);
 }
-$('annuler').onclick = () => { jeu.modifier((p) => p.annuler()); choisir(null); if (options.tourner && camp !== partie.trait) tourner(); };
+$('annuler').onclick = annulerCoup;
 $('retourner').onclick = tourner;
-$('nouvelle').onclick = $('nouvelle-menu').onclick = demanderNouvelle;
+$('nouvelle').onclick = () => (ordi ? choisirOrdi() : demanderNouvelle());
+$('nouvelle-menu').onclick = demanderNouvelle;
+$('jouer-ordi').onclick = choisirOrdi;
+if (SOUTIEN) { $('soutien').href = SOUTIEN; $('soutien').hidden = false; }
 $('ouvrir-menu').onclick = () => ouvrirMenu();
 $('continuer').onclick = () => ouvrirMenu(false);
 $('reprendre-ligne').onclick = () => allerA(localStorage.getItem(CLE_DERNIERE));
@@ -536,11 +621,14 @@ for (const [id, cle] of [['opt-duels', 'duels'], ['opt-sons', 'sons'], ['opt-tou
     options[cle] = e.target.checked;
     jeu.animations = options.duels;
     sons.actif = options.sons;
+    $('volume').disabled = !options.sons;
     if (!options.sons) sons.couper();
     sons.reveiller();
     sauver();
   };
 }
+
+sons.relier($('volume'));
 
 // ---------------------------------------------------------------- départ (en dernier : tout est défini)
 

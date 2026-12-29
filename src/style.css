@@ -60,18 +60,22 @@ button.discret { padding: 6px 12px; font-size: .92rem; }
 
 /* ---------------------------------------------------------------- menu */
 .menu { display: grid; gap: 18px; margin-bottom: auto; }
-.menu h1 { text-align: center; font-size: 4.6rem; font-weight: 800; letter-spacing: -0.045em; line-height: .95; animation: entre .45s .05s both var(--pose); }
-.affiche { display: flex; justify-content: center; gap: 4px; margin: 4px 0 -8px; }
-.affiche .ic { width: 124px; height: 124px; }
-.affiche .ic:first-child { animation: charge-g .7s .1s both var(--elan); }
-.affiche .ic:last-child { transform: scaleX(-1); animation: charge-d .7s .1s both var(--elan); }
-@keyframes charge-g { from { opacity: 0; transform: translateX(-70px) rotate(-14deg); } }
-@keyframes charge-d { from { opacity: 0; transform: translateX(70px) scaleX(-1) rotate(-14deg); } }
+/* Logo : chaque lettre est une pièce posée sur sa case (tour, pion, roi, dame, cavalier) */
+.logo { display: grid; grid-template-columns: repeat(5, 1fr); }
+.logo svg { display: block; width: 100%; padding: 5px 7px 7px; background: var(--clair); color: var(--nuit); animation: poser .5s both var(--elan); }
+.logo svg:nth-child(even) { background: var(--sombre); color: #fffaf0; }
+.logo svg:nth-child(3) { background: var(--laiton); }
+.logo svg:nth-child(2) { animation-delay: .06s; } .logo svg:nth-child(3) { animation-delay: .12s; }
+.logo svg:nth-child(4) { animation-delay: .18s; } .logo svg:nth-child(5) { animation-delay: .24s; }
+@keyframes poser { from { opacity: 0; transform: translateY(-26px); } }
+.logo.petit { grid-template-columns: repeat(5, 25px); }
+.logo.petit svg { padding: 2px 3px 3px; animation: none; }
+.soutien { justify-self: center; padding: 6px 10px; }
 .menu-choix { display: grid; }
 .menu-choix > * { display: flex; align-items: center; gap: 14px; padding: 9px 14px 9px 8px; border-radius: 0; text-align: left; text-decoration: none; background: var(--relief); color: var(--texte); animation: entre .4s both var(--pose); transition: background .18s, color .18s, padding .25s var(--pose); }
 .menu-choix > :nth-child(1) { animation-delay: .12s; } .menu-choix > :nth-child(2) { animation-delay: .17s; }
 .menu-choix > :nth-child(3) { animation-delay: .22s; } .menu-choix > :nth-child(4) { animation-delay: .27s; }
-.menu-choix > :nth-child(5) { animation-delay: .32s; }
+.menu-choix > :nth-child(5) { animation-delay: .32s; } .menu-choix > :nth-child(6) { animation-delay: .37s; }
 .menu-choix > * + * { border-top: 1px solid var(--panneau); }
 .menu-choix .ic { width: 50px; height: 50px; transition: transform .35s var(--elan); }
 .menu-choix b { display: block; font-size: 1.12rem; font-weight: 700; line-height: 1.2; }
@@ -140,6 +144,11 @@ input[type='checkbox']::before { content: ''; position: absolute; left: 3px; top
 input[type='checkbox']:checked { background: linear-gradient(90deg, #394a5b 50%, var(--laiton) 50%); }
 input[type='checkbox']:checked::before { transform: translateX(24px); background: radial-gradient(circle, #fffaf0 0 28%, #cbbb97 30% 44%, #fff6e2 47% 62%, #dccfb4 65%); }
 input[type='range'] { accent-color: var(--laiton); }
+.reglage { display: flex; align-items: center; gap: 16px; }
+#volume { appearance: none; flex: 1; min-width: 0; height: 36px; margin: 0; background: linear-gradient(90deg, var(--laiton) var(--plein, 100%), #4b6377 0) center / 100% 6px no-repeat; cursor: pointer; transition: opacity .2s; }
+#volume:disabled { opacity: .35; cursor: default; }
+#volume::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fffaf0 0 28%, #cbbb97 30% 44%, #fff6e2 47% 62%, #dccfb4 65%); box-shadow: 0 2px 3px rgb(0 0 0 / .4); }
+#volume::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: radial-gradient(circle, #fffaf0 0 28%, #cbbb97 30% 44%, #fff6e2 47% 62%, #dccfb4 65%); }
 .credits { color: var(--doux); font-size: .85rem; line-height: 1.45; }
 .credits summary { cursor: pointer; padding: 4px 0; }
 .credits p { margin: 4px 0 0; }
@@ -197,8 +206,10 @@ kbd { font: inherit; font-size: .8rem; font-weight: 500; margin-left: 6px; paddi
   .panneau { --sens: 90deg; overflow: visible; padding: 30px 16px 16px; background: var(--cases) 0 0 / 100% 14px no-repeat, var(--panneau); }
   .partie { min-height: 0; }
   .feuille { max-height: 190px; }
-  .affiche { display: none; }
-  .menu h1 { font-size: 3.2rem; }
+  .menu .logo { width: min(100%, 300px); justify-self: center; }
+  .boite { padding: 32px 12px 18px; }
+  .boite-choix .piece { font-size: .78rem; padding: 8px 1px; }
+  .boite-choix .piece .ic { width: 54px; height: 54px; }
   .passer { right: 12px; bottom: 12px; }
   .passer kbd { display: none; }
   .lecteur { left: 8px; right: 8px; bottom: 8px; gap: 8px; padding: 8px; }

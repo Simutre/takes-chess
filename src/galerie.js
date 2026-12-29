@@ -124,7 +124,8 @@ for (const b of document.querySelectorAll('[data-vitesse]')) {
   };
 }
 $('opt-noirs').onchange = $('opt-garni').onchange = () => lancer();
-$('opt-sons').onchange = (e) => { sons.actif = e.target.checked; sons.couper(); };
+$('opt-sons').onchange = (e) => { sons.actif = e.target.checked; $('volume').disabled = !sons.actif; sons.couper(); };
+sons.relier($('volume'));
 addEventListener('hashchange', () => { choix = lireAdresse() ?? choix; lancer(); });
 
 scene.prechauffer();

@@ -4,7 +4,7 @@ Un jeu d'échecs en 3D où chaque prise devient un duel : 30 animations, une par
 
 **Jouer : https://simutre.github.io/takes-chess/**
 
-- À deux sur le même écran, ou en ligne avec un lien d'invitation
+- Contre l'ordinateur (cinq niveaux), à deux sur le même écran, ou en ligne avec un lien d'invitation
 - Règles complètes des échecs
 - Galerie pour revoir chaque duel
 

@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Takes · Échecs en duel</title>
   <meta name="description" content="Un jeu d'échecs en 3D où chaque prise devient un duel.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.88em' font-size='92' fill='%23e0aa4a'>♞</text></svg>">
+  <link rel="icon" href="./icone.svg">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="l-T" viewBox="0 0 100 150"><path fill="currentColor" fill-rule="evenodd" d="M14 34H31V46H42V34H58V46H69V34H86V64L76 76H61L65 122H70Q80 122 80 132V140H20V132Q20 122 30 122H35L39 76H24L14 64Z"/></symbol><symbol id="l-A" viewBox="0 0 100 150"><path fill="currentColor" fill-rule="evenodd" d="M50 16A15 15 0 0 1 59 43H66V54H60L78 122Q88 123 88 132V140H56V122H58L56 110H44L42 122H44V140H12V132Q12 123 22 122L40 54H34V43H41A15 15 0 0 1 50 16ZM50 70L46 94H54Z"/></symbol><symbol id="l-K" viewBox="0 0 100 150"><path fill="currentColor" fill-rule="evenodd" d="M24 12H34V20H42V30H34V42H42V76L62 44H86L62 82L82 122Q92 123 92 132V140H62V126L46 94L42 100V122Q50 123 50 132V140H10V132Q10 123 18 122V42H24V30H16V20H24Z"/></symbol><symbol id="l-E" viewBox="0 0 100 150"><path fill="currentColor" fill-rule="evenodd" d="M20 26A7 7 0 1 1 25 32L34 44L45 30A7 7 0 1 1 55 30L66 44L75 32A7 7 0 1 1 82 34V66H44V80H70V98H44V120H84V140H16V132Q16 124 20 122V34Z"/></symbol><symbol id="l-S" viewBox="0 0 100 150"><path fill="currentColor" fill-rule="evenodd" d="M30 14L40 32Q74 30 88 62L82 76H70L62 64Q50 54 42 62Q36 70 48 76L68 84Q88 94 84 114Q82 120 78 122Q86 124 86 132V140H14V132Q14 122 26 121H52Q64 120 62 110Q60 104 50 100L32 92Q12 82 16 58Q18 44 26 36ZM52 44A5 5 0 1 0 52.1 44Z"/></symbol></svg>
   <div class="page">
     <main class="vue" id="vue">
       <p class="chargement" id="chargement"><span class="cases" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Mise en place des pièces…</p>
@@ -22,19 +23,20 @@
     </main>
     <aside class="panneau">
       <section class="menu" id="menu" hidden>
-        <div class="affiche" aria-hidden="true"><span class="ic ic-w-cavalier"></span><span class="ic ic-b-cavalier"></span></div>
-        <h1>Takes</h1>
+        <h1 class="logo" aria-label="Takes"><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-T"/></svg><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-A"/></svg><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-K"/></svg><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-E"/></svg><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-S"/></svg></h1>
         <nav class="menu-choix" aria-label="Menu">
           <button id="continuer"><span class="ic ic-w-roi" aria-hidden="true"></span><span><b>Continuer</b><small id="continuer-detail"></small></span></button>
-          <button id="nouvelle-menu"><span class="ic ic-w-pion" aria-hidden="true"></span><span><b>Nouvelle partie</b><small>À deux sur cet écran</small></span></button>
+          <button id="jouer-ordi"><span class="ic ic-w-tour" aria-hidden="true"></span><span><b>Contre l’ordinateur</b><small>Cinq niveaux de difficulté</small></span></button>
+          <button id="nouvelle-menu"><span class="ic ic-w-pion" aria-hidden="true"></span><span><b>À deux ici</b><small>Chacun son tour, sur cet écran</small></span></button>
           <button id="jouer-ligne"><span class="ic ic-w-fou" aria-hidden="true"></span><span><b>Jouer en ligne</b><small>Avec un lien à envoyer à un ami</small></span></button>
           <button id="reprendre-ligne" hidden><span class="ic ic-b-roi" aria-hidden="true"></span><span><b>Reprendre en ligne</b><small>Ta dernière partie avec un ami</small></span></button>
           <a href="./galerie.html"><span class="ic ic-w-dame" aria-hidden="true"></span><span><b>Galerie des duels</b><small>Revoir les 30 animations</small></span></a>
         </nav>
+        <a class="soutien" id="soutien" target="_blank" rel="noopener" hidden>Soutenir le jeu</a>
       </section>
       <section class="partie" id="partie" hidden>
         <header>
-          <h1>Takes</h1>
+          <h1 class="logo petit" aria-label="Takes"><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-T"/></svg><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-A"/></svg><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-K"/></svg><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-E"/></svg><svg viewBox="0 0 100 150" aria-hidden="true"><use href="#l-S"/></svg></h1>
           <button id="ouvrir-menu" class="discret">Menu</button>
         </header>
         <section class="enligne" id="enligne" hidden>
@@ -65,7 +67,7 @@
       <fieldset class="options">
         <legend>Options</legend>
         <label><input type="checkbox" id="opt-duels"> Animations de duel</label>
-        <label><input type="checkbox" id="opt-sons"> Sons</label>
+        <div class="reglage"><label><input type="checkbox" id="opt-sons"> Sons</label><input type="range" id="volume" min="0" max="100" step="5" aria-label="Volume des sons"></div>
         <label><input type="checkbox" id="opt-tourner"> Tourner l’échiquier à chaque coup</label>
       </fieldset>
       <details class="credits">
